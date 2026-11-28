@@ -6,6 +6,7 @@ export default {
   short: 'HANNAH',
   title: 'THE NEWS VAN',
   from: 'BALL STATE',
+  trait: 'temper',    // below half health she speeds up but overswings
   hp: 165,
   aura: 'rose',      // little hearts drift off her gloves. Do not be fooled.
 
@@ -31,7 +32,7 @@ export default {
 
   tips: [
     'HER HAYMAKERS SWING HIGH, MY SON. DUCK THEM. BUT THE STRAIGHT SLAM YOU MUST DODGE.',
-    'SHE IS STRONG BUT SLOW. WHEN SHE YELLS ABOUT THE VAN: DUCK, DODGE, DUCK. THEN UNLOAD.',
+    'HURT HER AND SHE SEES RED. SHE GETS FASTER, BUT DUCK HER WILD SWINGS AND SHE STAYS OPEN LONGER.',
   ],
 
   guardSwitchMs: [1100, 1900],

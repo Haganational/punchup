@@ -83,6 +83,13 @@ export class Opponent {
   fullReset() {
     this.hp = this.d.hp;
     this.kdTotal = 0;
+    // Signature rules (see `trait` in each fighter's data file).
+    this.dodgeStreak = 0;   // tires: punches the player has slipped in a row
+    this.wallHits = 0;      // wall: body shots toward breaking the high guard
+    this.guardDownT = 0;
+    this.coverT = 0;
+    this.enraged = false;   // temper
+    this.sinceTaunt = 0;    // showman
     this.roundReset(0);
   }
 
@@ -93,7 +100,10 @@ export class Opponent {
     this.lastMove = null;
     this.head.setFlipX(false);
     this.setGloveFlash(false);
+    this.guardDownT = 0;
     this.enterIdle();
+    // A counter-puncher plants his feet and waits.
+    if (this.round.counter) this.stanceT = 1e9;
   }
 
   // ---------- state changes ----------
@@ -108,8 +118,10 @@ export class Opponent {
     this.blockShow = 0;
     this.quickNext = quick;
     const [a, b] = this.round.idle;
-    this.idleT = quick ? 260 : a + Math.random() * (b - a);
-    this.guard = Math.random() < this.d.highGuardChance ? 'high' : 'low';
+    this.idleT = quick ? 260 : (a + Math.random() * (b - a)) * (this.enraged ? 0.7 : 1);
+    this.gassed = false;
+    this.countering = false;
+    this.guard = this.d.trait === 'wall' || Math.random() < this.d.highGuardChance ? 'high' : 'low';
     this.resetGuardTimer();
     this.clearTint();
   }
@@ -123,6 +135,8 @@ export class Opponent {
     // Jabs always come from the lead hand, so the stance tells you which side.
     const leadJab = this.stance > 0 ? 'jabR' : 'jabL';
     if (this.quickNext) return leadJab;
+    // The showman stops to milk the crowd every few moves.
+    if (this.d.trait === 'showman' && this.sinceTaunt >= 3 && Math.random() < 0.55) return 'taunt';
     const w = { ...this.round.weights };
     if (this.hp / this.d.hp < 0.4 && w.signature != null) w.signature += 2;
     if (this.lastMove === 'signature') w.signature = 0;
@@ -136,10 +150,12 @@ export class Opponent {
   }
 
   startMove(name) {
+    if (name === 'taunt') { this.startTaunt(); return; }
     this.moveName = name;
     this.lastMove = name;
+    this.sinceTaunt++;
     this.move = this.d.moves[name];
-    this.tellScale = this.round.tellScale * (this.quickNext ? 0.62 : 1) * (this.hp / this.d.hp < 0.35 ? 0.9 : 1);
+    this.tellScale = this.round.tellScale * (this.quickNext ? 0.62 : 1) * (this.hp / this.d.hp < 0.35 ? 0.9 : 1) * (this.enraged ? 0.85 : 1);
     this.tellDur = this.move.tell * this.tellScale;
     this.state = 'tell';
     this.t = 0;
@@ -148,6 +164,18 @@ export class Opponent {
     this.setPose(this.move.tellPose, 16);
     audio[this.move.cue]();
     if (this.move.announce) this.scene.popup(this.move.label, this.baseX, this.baseY - 62, 0xf8b800);
+  }
+
+  // Showman: arms up, playing to the crowd. Punch him now for a star, or he
+  // soaks up the applause and gets some health back.
+  startTaunt() {
+    this.state = 'taunt';
+    this.t = 0;
+    this.sinceTaunt = 0;
+    this.move = null;
+    this.setPose('victory', 10);
+    audio.tell(); audio.crowd();
+    this.scene.popup(this.d.lines.crowd || 'HOW ABOUT A HAND?', this.baseX, this.baseY - 62, 0xf8b800);
   }
 
   flashWindow() {
@@ -167,12 +195,16 @@ export class Opponent {
   think(dt) {
     const player = this.scene.player;
     this.t += dt;
+    if (this.coverT > 0) this.coverT -= dt;
     switch (this.state) {
       case 'idle':
         this.guardT -= dt;
-        if (this.guardT <= 0) { this.guard = this.guard === 'high' ? 'low' : 'high'; this.resetGuardTimer(); }
+        if (this.d.trait === 'wall') {
+          this.guard = 'high';
+          if (this.guardDownT > 0) { this.guardDownT -= dt; this.blockShow = 0; this.setPose('open', 12); }
+        } else if (this.guardT <= 0) { this.guard = this.guard === 'high' ? 'low' : 'high'; this.resetGuardTimer(); }
         if (this.blockShow > 0) this.blockShow -= dt;
-        else this.setPose(this.guard === 'high' ? 'guardHigh' : 'guardLow', 12);
+        else if (this.guardDownT <= 0) this.setPose(this.guard === 'high' ? 'guardHigh' : 'guardLow', 12);
         // Now and then, hop and switch between orthodox and southpaw.
         this.stanceT -= dt;
         if (this.stanceT <= 0) {
@@ -223,16 +255,30 @@ export class Opponent {
         const last = this.strikes[this.strikes.length - 1];
         if (last.resolved && this.t >= last.at + 300) {
           if (this.scene.phase !== 'fight') { this.enterRecover(400); break; }
+          if (this.landed > 0 || this.blocked > 0) this.dodgeStreak = 0;
           if (this.landed > 0) {
             this.enterRecover(520);
             if (Math.random() < 0.35) this.scene.popup(this.d.lines.taunt, this.baseX, this.baseY - 62, 0xfcfcfc);
-          } else if (this.blocked > 0) {
+          } else if (this.blocked > 0 || this.countering) {
             this.enterRecover(360);
           } else {
             this.state = 'open';
             this.t = 0;
             this.openDur = this.move.openMiss;
             this.setPose('open', 14);
+            // Temper: her wild swings leave her hanging when they miss.
+            if (this.enraged && this.move.strikes.some((s) => s.hook || s.high)) this.openDur *= 1.45;
+            // Tires: three slipped punches in a row and she has to catch her breath.
+            if (this.d.trait === 'tires') {
+              this.dodgeStreak += this.strikes.length;
+              if (this.dodgeStreak >= 3) {
+                this.dodgeStreak = 0;
+                this.gassed = true;
+                this.openDur = 1900;
+                this.setPose('stunned', 10);
+                this.scene.popup('OUT OF BREATH!', this.baseX, this.baseY - 62, 0x58f898);
+              }
+            }
           }
         }
         break;
@@ -248,12 +294,27 @@ export class Opponent {
         break;
 
       case 'chip':
+        if (this.guardDownT > 0) this.guardDownT -= dt;
         if (this.t >= 200) {
           const hits = this.idleHits;
           const guard = this.guard;
-          this.enterIdle(hits >= 2);
+          const down = this.guardDownT;
+          this.enterIdle(hits >= 2 && down <= 0);
           this.idleHits = hits;
           this.guard = guard;
+          if (down > 0) this.idleT = down + 150;   // he cannot answer until the guard is back
+        }
+        break;
+
+      case 'taunt':
+        this.head.setFlipX(Math.floor(this.t / 190) % 2 === 1);
+        if (this.t >= 1500) {
+          this.head.setFlipX(false);
+          if (this.hp < this.d.hp) {
+            this.hp = Math.min(this.d.hp, this.hp + 14);
+            this.scene.popup('+HEALTH', this.baseX, this.baseY - 62, 0x58f898);
+          }
+          this.enterIdle();
         }
         break;
 
@@ -285,7 +346,22 @@ export class Opponent {
     switch (this.state) {
       case 'idle':
       case 'chip': {
-        const guarded = (this.guard === 'high') === (zone === 'head');
+        // Counter round: swing first and he blocks it and fires straight back.
+        if (this.round.counter) {
+          this.scene.popup('COUNTERED!', this.baseX, this.baseY - 62, 0xf87858);
+          this.startMove(this.stance > 0 ? 'jabR' : 'jabL');
+          this.tellDur = 320;
+          this.countering = true;   // no opening afterwards, even if it misses
+          return 'blocked';
+        }
+        const wall = d.trait === 'wall';
+        if (wall && this.guardDownT > 0) {
+          this.damage(base, zone, hand);
+          if (this.state !== 'down') { this.state = 'chip'; this.t = 0; }
+          return 'hit';
+        }
+        // After each body shot the wall covers up for a moment, so you cannot just mash.
+        const guarded = (this.guard === 'high') === (zone === 'head') || (wall && this.coverT > 0);
         if (guarded) {
           this.setPose(zone === 'head' ? 'blockHigh' : 'blockLow', 30);
           this.blockShow = 160;
@@ -296,8 +372,28 @@ export class Opponent {
         this.state = 'chip';
         this.t = 0;
         this.idleHits++;
-        this.guard = zone === 'head' ? 'high' : 'low';
+        if (wall) {
+          // Body work wears the high guard down.
+          this.wallHits++;
+          if (this.wallHits >= 3) {
+            this.wallHits = 0;
+            this.idleHits = 0;
+            this.guardDownT = 2000;
+            this.scene.popup('GUARD DOWN!', this.baseX, this.baseY - 62, 0x58f898);
+          } else {
+            this.coverT = 650;
+            this.scene.popup(`${this.wallHits}/3`, this.baseX + 26, this.baseY + 14, 0xf8b800);
+          }
+        } else {
+          this.guard = zone === 'head' ? 'high' : 'low';
+        }
         return 'hit';
+      }
+      case 'taunt': {
+        this.head.setFlipX(false);
+        this.beginStun(hand, 1);
+        this.damage(base * 1.5, zone, hand);
+        return 'star';
       }
       case 'tell': {
         const f = this.move.flash;
@@ -311,7 +407,7 @@ export class Opponent {
         return 'blocked';
       }
       case 'open': {
-        const starMove = !!this.move.star;
+        const starMove = !!this.move.star || this.gassed;
         this.openBonus = zone === 'body' && this.move.bodyBonus ? this.move.bodyBonus : 1;
         this.beginStun(hand, this.openBonus);
         this.damage(base * this.openBonus, zone, hand);
@@ -374,6 +470,11 @@ export class Opponent {
     this.tintT = 90;
     this.ohT = 320;
     (zone === 'head' ? this.head : this.torso).setTintFill(0xfcfcfc);
+    if (this.d.trait === 'temper' && !this.enraged && this.hp > 0 && this.hp / this.d.hp < 0.5) {
+      this.enraged = true;
+      audio.tellBig();
+      this.scene.popup('SEEING RED!', this.baseX, this.baseY - 74, 0xf83800);
+    }
     if (this.hp <= 0) this.scene.opponentDown();
   }
 
@@ -496,7 +597,8 @@ export class Opponent {
       d.setVisible(dazed).setPosition(Math.round(this.head.x + Math.cos(a) * 15), Math.round(this.head.y - 40 + Math.sin(a) * 4));
     });
     if (this.tintT <= 0) {
-      if (this.hp / this.d.hp < 0.35 && this.state !== 'victory') this.head.setTint(0xfca0a0);
+      if (this.enraged && this.state !== 'victory') { this.head.setTint(0xfc7878); this.torso.setTint(0xfcb8b8); }
+      else if (this.hp / this.d.hp < 0.35 && this.state !== 'victory') this.head.setTint(0xfca0a0);
       else this.head.clearTint();
     }
     // Motion trail behind a glove that is flying at the camera.

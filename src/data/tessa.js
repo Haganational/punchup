@@ -6,6 +6,7 @@ export default {
   short: 'TESSA',
   title: 'THE ROOKIE',
   from: 'TOLEDO',
+  trait: 'tires',     // dodge three punches in a row and she is out of breath
   hp: 120,
   aura: 'bolt',      // lightning crackles around her gloves
 
@@ -30,7 +31,7 @@ export default {
 
   // Father Greg's corner advice after rounds 1 and 2.
   tips: [
-    'SHE DROPS HER HANDS AFTER EVERY JAB, MY SON. DODGE IT, THEN GO TO THE BODY.',
+    'SHE RUNS OUT OF BREATH, MY SON. DODGE THREE PUNCHES IN A ROW AND SHE IS WIDE OPEN.',
     'WHEN SHE FLIPS THAT HAIR, TWO PUNCHES ARE COMING. DODGE BOTH. HER HOOK YOU CAN DUCK: TAP DOWN TWICE.',
   ],
 

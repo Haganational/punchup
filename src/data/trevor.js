@@ -31,8 +31,8 @@ export default {
   },
 
   tips: [
-    'HE HAS A LITTLE OF EVERYONE, MY SON. STRAIGHT PUNCHES YOU DODGE, HOOKS YOU DUCK, FAKES YOU WAIT OUT.',
-    'BREAKING NEWS IS DUCK, DODGE, DODGE, DUCK. SAVE YOUR STARS AND SPEND THEM WHEN HE IS OPEN.',
+    'HE IS CHANGING HIS GAME, MY SON. NOW HE WAITS. DO NOT SWING FIRST. MAKE HIM MISS, THEN PUNISH.',
+    'NOW HE EMPTIES THE TANK. BREAKING NEWS IS DUCK, DODGE, DODGE, DUCK. SPEND YOUR STARS WHEN HE IS OPEN.',
   ],
 
   guardSwitchMs: [650, 1150],
@@ -98,8 +98,8 @@ export default {
   },
 
   rounds: [
-    { idle: [1200, 1900], tellScale: 1.0, weights: { jabL: 3, jabR: 3, oneTwo: 2, feint: 2, hook: 2, slam: 2, signature: 0 } },
-    { idle: [950, 1500], tellScale: 0.92, weights: { jabL: 2, jabR: 2, oneTwo: 2, feint: 2, hook: 3, slam: 3, signature: 2 } },
-    { idle: [750, 1200], tellScale: 0.84, weights: { jabL: 2, jabR: 2, oneTwo: 2, feint: 3, hook: 3, slam: 3, signature: 3 } },
+    { idle: [1200, 1900], tellScale: 1.0, weights: { jabL: 4, jabR: 4, oneTwo: 3, feint: 0, hook: 2, slam: 1, signature: 0 } },
+    { idle: [1000, 1600], tellScale: 0.92, counter: true, note: 'HE WAITS. DO NOT SWING FIRST!', weights: { jabL: 2, jabR: 2, oneTwo: 2, feint: 3, hook: 3, slam: 2, signature: 1 } },
+    { idle: [750, 1200], tellScale: 0.84, note: 'HE IS GOING ALL OUT!', weights: { jabL: 2, jabR: 2, oneTwo: 2, feint: 2, hook: 3, slam: 3, signature: 7 } },
   ],
 };

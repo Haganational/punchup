@@ -6,6 +6,7 @@ export default {
   short: 'GARY',
   title: 'THE OLD PRO',
   from: 'BOWLING GREEN',
+  trait: 'wall',      // high guard that only drops after three body shots
   hp: 140,
   aura: 'ember',     // his gloves smolder
 
@@ -30,8 +31,8 @@ export default {
   },
 
   tips: [
-    'HE HOLDS THAT BIG HOOK A LONG TIME, MY SON. WAIT FOR IT, THEN DUCK. TAP DOWN TWICE.',
-    'HIS PUNCHES COME IN TWOS AND THREES. DODGE EVERY ONE BEFORE YOU SWING. HE GUARDS LOW, SO AIM HIGH.',
+    'HIS HANDS STAY HIGH, MY SON. THREE BODY SHOTS BRING THAT GUARD DOWN. THEN GO UPSTAIRS.',
+    'HE HOLDS THAT BIG HOOK A LONG TIME. WAIT, THEN DUCK. AND KEEP WORKING THE BODY TO DROP HIS GUARD.',
   ],
 
   guardSwitchMs: [1000, 1700],

@@ -3,6 +3,7 @@ import { audio } from './audio/audio.js';
 import { W, H } from './constants.js';
 import { controls } from './input/controls.js';
 import { Boot } from './scenes/Boot.js';
+import { Help } from './scenes/Help.js';
 import { Fight } from './scenes/Fight.js';
 import { Intro } from './scenes/Intro.js';
 import { Story } from './scenes/Story.js';
@@ -37,7 +38,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.NONE, zoom: bestZoom() },
   audio: { noAudio: true },
   banner: false,
-  scene: [Boot, Title, Story, Intro, Fight],
+  scene: [Boot, Title, Help, Story, Intro, Fight],
 });
 
 window.addEventListener('resize', () => game.scale.setZoom(bestZoom()));

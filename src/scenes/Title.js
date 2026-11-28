@@ -27,14 +27,13 @@ export class Title extends Phaser.Scene {
     const panel = this.add.graphics();
     panel.fillStyle(0x000000, 0.85);
     panel.fillRect(0, 170, W, 70);
-    this.prompt = text(this, W / 2, 173, 'PRESS Z TO START', 0xfcfcfc, 0.5);
+    this.prompt = text(this, W / 2, 173, document.body.classList.contains('touch') ? 'TAP L OR R TO START' : 'PRESS Z TO START', 0xfcfcfc, 0.5);
     this.pick = text(this, W / 2, 182, '', 0x58f898, 0.5);
     this.showPick();
-    text(this, W / 2, 192, 'Z / X  LEFT / RIGHT PUNCH', 0xbcbcbc, 0.5);
-    text(this, W / 2, 201, 'HOLD UP TO AIM AT THE HEAD', 0xbcbcbc, 0.5);
-    text(this, W / 2, 210, 'LEFT/RIGHT DODGE, HOLD = LONGER', 0xbcbcbc, 0.5);
-    text(this, W / 2, 220, 'DOWN BLOCK, TAP TWICE = DUCK', 0xf8b800, 0.5);
-    text(this, W / 2, 231, 'C STANCE   ENTER UPPERCUT', 0x7c7c7c, 0.5);
+    const touch = document.body.classList.contains('touch');
+    text(this, W / 2, 196, 'LEFT / RIGHT: PICK YOUR FIGHT', 0xbcbcbc, 0.5);
+    text(this, W / 2, 208, `${touch ? 'BLOCK' : 'DOWN'}: HOW TO PLAY`, 0xf8b800, 0.5);
+    text(this, W / 2, 226, 'EVERY FIGHTER HAS A TRICK', 0x7c7c7c, 0.5);
 
     this.blink = 0;
     audio.playMusic('title');
@@ -55,6 +54,7 @@ export class Title extends Phaser.Scene {
     this.blink += delta;
     this.prompt.setVisible(Math.floor(this.blink / 400) % 2 === 0);
     if (controls.justDown('mute')) audio.toggleMute();
+    if (controls.justDown('down')) { audio.unlock(); audio.blip(); this.scene.start('Help'); controls.endFrame(); return; }
     if (controls.confirm()) {
       audio.unlock();
       audio.blip();

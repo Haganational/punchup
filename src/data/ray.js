@@ -6,6 +6,7 @@ export default {
   short: 'RAY',
   title: 'THE GENTLEMAN',
   from: 'OHIO',
+  trait: 'showman',   // taunts the crowd: hit him for a star, or he heals
   hp: 150,
   aura: 'twinkle',   // a little sparkle off the cufflinks
 
@@ -24,13 +25,14 @@ export default {
 
   lines: {
     intro: 'I WILL TRY TO KEEP\nTHE JACKET CLEAN.\nIT IS A RENTAL.',
+    crowd: 'HOW ABOUT A HAND?',
     taunt: 'DO KEEP UP.',
     win: 'GOOD NIGHT, AND\nGOOD LUCK.',
     lose: 'WELL PLAYED. MIND\nTHE BOW TIE.',
   },
 
   tips: [
-    'HE FAKES, MY SON. WHEN YOU SEE FEINT, DO NOT JUMP. WAIT FOR THE REAL PUNCH, THEN MOVE.',
+    'WHEN HE PLAYS TO THE CROWD, HIT HIM, MY SON! LEAVE HIM BE AND HE GETS HIS WIND BACK. AND DO NOT JUMP AT HIS FAKES.',
     'LAST CALL IS FOUR PUNCHES. THREE STRAIGHT ONES TO DODGE, THEN A HOOK TO DUCK.',
   ],
 

@@ -51,7 +51,7 @@ export class Fight extends Phaser.Scene {
     this.player.roundReset();
     this.opponent.roundReset(this.round - 1);
     this.overlay.setVisible(false);
-    this.setBanner(`ROUND ${this.round}`, this.round === 1 ? 'DODGE, THEN COUNTER!' : '');
+    this.setBanner(`ROUND ${this.round}`, this.round === 1 ? 'DODGE, THEN COUNTER!' : (this.data_.rounds[this.round - 1] || {}).note || '');
     this.announced = false;
   }
 

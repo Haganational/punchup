@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import { audio } from '../audio/audio.js';
 import { W, H } from '../constants.js';
-import { currentFight } from '../data/roster.js';
-import { CHAPTERS, ENDING } from '../data/story.js';
+import { CIRCUITS, ROSTER, currentFight } from '../data/roster.js';
+import { CHAPTERS, ENDINGS } from '../data/story.js';
 import { text, wrap } from '../gfx/text.js';
 import { controls } from '../input/controls.js';
 
@@ -14,8 +14,9 @@ export class Story extends Phaser.Scene {
   constructor() { super('Story'); }
 
   create(data) {
-    this.ending = !!(data && data.ending);
-    this.chapter = this.ending ? ENDING : CHAPTERS[currentFight(this)];
+    // `ending` is the index of the circuit that was just won.
+    this.ending = data && typeof data.ending === 'number' ? data.ending : null;
+    this.chapter = this.ending != null ? ENDINGS[this.ending] : CHAPTERS[currentFight(this)];
     if (!this.chapter) { this.leave(); return; }
     this.cameras.main.setBackgroundColor('#000000');
     this.bg = this.add.image(0, 0, `bg_${this.chapter.panels[0].bg}`).setOrigin(0);
@@ -86,7 +87,12 @@ export class Story extends Phaser.Scene {
 
   leave() {
     audio.blip();
-    if (this.ending) { this.registry.set('fightIndex', 0); this.scene.start('Title'); }
+    if (this.ending != null) {
+      // On to the next circuit's first fight, or back to the top after the last one.
+      const next = CIRCUITS[this.ending].last + 1;
+      this.registry.set('fightIndex', ROSTER[next] ? next : 0);
+      this.scene.start('Title');
+    }
     else this.scene.start('Intro');
   }
 

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { audio } from '../audio/audio.js';
 import { W, H } from '../constants.js';
-import { ROSTER, currentFight } from '../data/roster.js';
+import { CIRCUITS, ROSTER, circuitOf, currentFight } from '../data/roster.js';
 import { text } from '../gfx/text.js';
 import { controls } from '../input/controls.js';
 
@@ -22,18 +22,20 @@ export class Title extends Phaser.Scene {
     const logo = (dx, dy, tint) => text(this, W / 2 + dx, 22 + dy, 'PUNCHUP', tint, 0.5).setScale(4);
     logo(3, 3, 0x000000); logo(2, 2, 0x881400); logo(0, 0, 0xf8b800);
     text(this, W / 2, 58, 'STARRING MATEO SANDOVAL', 0xfcfcfc, 0.5);
-    if (this.registry.get('champ')) text(this, W / 2, 68, '* MID-MAJOR CHAMPION *', 0xf8b800, 0.5);
+    const champ = this.registry.get('champ') || 0;
+    if (champ) text(this, W / 2, 68, champ >= CIRCUITS.length ? '* TWO-CIRCUIT CHAMPION *' : `* ${CIRCUITS[champ - 1].short} CHAMPION *`, 0xf8b800, 0.5);
 
     const panel = this.add.graphics();
     panel.fillStyle(0x000000, 0.85);
     panel.fillRect(0, 170, W, 70);
     this.prompt = text(this, W / 2, 173, document.body.classList.contains('touch') ? 'TAP L OR R TO START' : 'PRESS Z TO START', 0xfcfcfc, 0.5);
-    this.pick = text(this, W / 2, 182, '', 0x58f898, 0.5);
+    this.circuit = text(this, W / 2, 183, '', 0x3cbcfc, 0.5);
+    this.pick = text(this, W / 2, 193, '', 0x58f898, 0.5);
     this.showPick();
     const touch = document.body.classList.contains('touch');
-    text(this, W / 2, 196, 'LEFT / RIGHT: PICK YOUR FIGHT', 0xbcbcbc, 0.5);
-    text(this, W / 2, 208, `${touch ? 'BLOCK' : 'DOWN'}: HOW TO PLAY`, 0xf8b800, 0.5);
-    text(this, W / 2, 226, 'EVERY FIGHTER HAS A TRICK', 0x7c7c7c, 0.5);
+    text(this, W / 2, 205, 'LEFT / RIGHT: PICK YOUR FIGHT', 0xbcbcbc, 0.5);
+    text(this, W / 2, 215, `${touch ? 'BLOCK' : 'DOWN'}: HOW TO PLAY`, 0xf8b800, 0.5);
+    text(this, W / 2, 229, 'EVERY FIGHTER HAS A TRICK', 0x7c7c7c, 0.5);
 
     this.blink = 0;
     audio.playMusic('title');
@@ -41,7 +43,9 @@ export class Title extends Phaser.Scene {
 
   showPick() {
     const i = currentFight(this);
-    this.pick.setText(`< FIGHT ${i + 1}: ${ROSTER[i].name} >`);
+    const c = CIRCUITS[circuitOf(i)];
+    this.circuit.setText(`${c.name}, ${c.city}`);
+    this.pick.setText(`< ${i - c.first + 1}: ${ROSTER[i].name} >`);
   }
 
   update(time, delta) {

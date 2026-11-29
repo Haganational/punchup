@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { audio } from '../audio/audio.js';
 import { W, H, TUNE } from '../constants.js';
-import { ROSTER, currentFight, currentOpponent, saveProgress } from '../data/roster.js';
+import { CIRCUITS, ROSTER, circuitOf, currentFight, currentOpponent, saveProgress } from '../data/roster.js';
 import { Hud } from '../fight/Hud.js';
 import { Opponent } from '../fight/Opponent.js';
 import { Player } from '../fight/Player.js';
@@ -326,10 +326,17 @@ export class Fight extends Phaser.Scene {
     }
     o.add(text(this, W / 2, y, `${d.short}:`, 0xf8b800, 0.5));
     o.add(text(this, W / 2, y + 11, win ? d.lines.lose : d.lines.win, 0xfcfcfc, 0.5).setCenterAlign());
-    const next = ROSTER[currentFight(this) + 1];
+    const fight = currentFight(this);
+    const next = ROSTER[fight + 1];
+    const circuit = circuitOf(fight);
+    this.wonCircuit = win && fight === CIRCUITS[circuit].last;
     this.canAdvance = win;
-    const headline = !win ? 'SHAKE IT OFF, MATEO' : next ? `NEXT UP: ${next.name}` : 'NEW CIRCUIT CHAMPION!';
-    if (win) { saveProgress(next ? currentFight(this) + 1 : 0, !next); if (!next) this.registry.set('champ', true); }
+    const headline = !win ? 'SHAKE IT OFF, MATEO' : this.wonCircuit ? 'NEW CIRCUIT CHAMPION!' : `NEXT UP: ${next.name}`;
+    if (win) {
+      const champ = Math.max(this.registry.get('champ') || 0, this.wonCircuit ? circuit + 1 : 0);
+      this.registry.set('champ', champ);
+      saveProgress(next ? fight + 1 : 0, champ);
+    }
     o.add(text(this, W / 2, 206, headline, win ? 0x58f898 : 0x3cbcfc, 0.5));
     o.add(text(this, W / 2, 229, this.canAdvance ? 'Z CONTINUE    X TITLE' : 'Z REMATCH    X TITLE', 0xfcfcfc, 0.5));
     this.resultShown = true;
@@ -398,8 +405,8 @@ export class Fight extends Phaser.Scene {
         if (this.resultShown) {
           if (controls.justDown('punchL') || controls.justDown('star')) {
             this.resultShown = false;
-            if (this.canAdvance && ROSTER[currentFight(this) + 1]) { this.registry.set('fightIndex', currentFight(this) + 1); this.scene.start('Story'); }
-            else if (this.canAdvance) this.scene.start('Story', { ending: true });
+            if (this.canAdvance && this.wonCircuit) this.scene.start('Story', { ending: circuitOf(currentFight(this)) });
+            else if (this.canAdvance) { this.registry.set('fightIndex', currentFight(this) + 1); this.scene.start('Story'); }
             else this.scene.restart();
           }
           else if (controls.justDown('punchR')) { this.resultShown = false; this.scene.start('Title'); }

@@ -90,6 +90,9 @@ export class Opponent {
     this.coverT = 0;
     this.enraged = false;   // temper
     this.sinceTaunt = 0;    // showman
+    this.pot = 0;           // jackpot: punches she has landed since you last countered
+    this.rStars = 0;        // rival: stars earned by blocking your punches
+    this.lastZone = null;   // armor
     this.roundReset(0);
   }
 
@@ -101,6 +104,7 @@ export class Opponent {
     this.head.setFlipX(false);
     this.setGloveFlash(false);
     this.guardDownT = 0;
+    this.seqI = 0;
     this.enterIdle();
     // A counter-puncher plants his feet and waits.
     if (this.round.counter) this.stanceT = 1e9;
@@ -135,6 +139,9 @@ export class Opponent {
     // Jabs always come from the lead hand, so the stance tells you which side.
     const leadJab = this.stance > 0 ? 'jabR' : 'jabL';
     if (this.quickNext) return leadJab;
+    if (this.rStars >= 3) { this.rStars = 0; return 'uppercut'; }
+    // Drill: no dice. The round's sequence, in order, over and over.
+    if (this.round.sequence) return this.round.sequence[this.seqI++ % this.round.sequence.length];
     // The showman stops to milk the crowd every few moves.
     if (this.d.trait === 'showman' && this.sinceTaunt >= 3 && Math.random() < 0.55) return 'taunt';
     const w = { ...this.round.weights };
@@ -245,7 +252,12 @@ export class Opponent {
           }
           if (!s.resolved && this.t >= s.at + 170) {
             s.resolved = true;
-            const result = player.takeHit(s);
+            const result = player.takeHit(this.pot > 0 ? { ...s, dmg: s.dmg * (1 + 0.3 * this.pot) } : s);
+            if (result === 'hit' && s.drain) { player.spendGas(99); this.scene.popup('WIND GONE!', this.baseX, this.baseY - 74, 0x3cbcfc); }
+            if (result === 'hit' && this.d.trait === 'jackpot') {
+              this.pot = Math.min(3, this.pot + 1);
+              this.scene.popup(this.pot === 3 ? 'JACKPOT! X3' : `POT X${this.pot + 1}`, this.baseX, this.baseY - 74, 0xf8b800);
+            }
             if (result === 'hit') this.landed++;
             else if (result === 'blocked') this.blocked++;
             // pull the glove back a little between multi-hit strikes
@@ -259,13 +271,14 @@ export class Opponent {
           if (this.landed > 0) {
             this.enterRecover(520);
             if (Math.random() < 0.35) this.scene.popup(this.d.lines.taunt, this.baseX, this.baseY - 62, 0xfcfcfc);
-          } else if (this.blocked > 0 || this.countering) {
+          } else if ((this.blocked > 0 && this.d.trait !== 'swarm') || this.countering) {
             this.enterRecover(360);
           } else {
             this.state = 'open';
             this.t = 0;
             this.openDur = this.move.openMiss;
             this.setPose('open', 14);
+            if (this.d.trait === 'swarm' && this.blocked > 0) this.scene.popup('WORN OUT!', this.baseX, this.baseY - 62, 0x58f898);
             // Temper: her wild swings leave her hanging when they miss.
             if (this.enraged && this.move.strikes.some((s) => s.hook || s.high)) this.openDur *= 1.45;
             // Tires: three slipped punches in a row and she has to catch her breath.
@@ -343,6 +356,22 @@ export class Opponent {
   // Returns what happened: 'blocked' | 'hit' | 'counter' | 'star' | 'combo' | 'finisher'
   receivePunch(hand, zone, base) {
     const d = this.d;
+    if (d.trait === 'armor') {
+      // Plate armor: the same spot twice in a row just clanks.
+      const same = zone === this.lastZone;
+      base *= same ? 0.35 : 1.15;
+      this.clank = same;
+    }
+    const result = this.resolvePunch(hand, zone, base);
+    if (d.trait === 'armor' && result !== 'blocked') this.lastZone = zone;
+    if (d.trait === 'armor' && this.clank && result !== 'blocked') this.scene.popup('CLANK!', this.baseX + 30, this.baseY - 10, 0xbcbcbc);
+    // Jackpot: a clean counter busts the pot.
+    if (this.pot > 0 && (result === 'counter' || result === 'star')) { this.pot = 0; this.scene.popup('BUST!', this.baseX, this.baseY - 74, 0x58f898); }
+    return result;
+  }
+
+  resolvePunch(hand, zone, base) {
+    const d = this.d;
     switch (this.state) {
       case 'idle':
       case 'chip': {
@@ -365,6 +394,11 @@ export class Opponent {
         if (guarded) {
           this.setPose(zone === 'head' ? 'blockHigh' : 'blockLow', 30);
           this.blockShow = 160;
+          if (d.trait === 'rival' && this.rStars < 3) {
+            this.rStars++;
+            audio.flash();
+            this.scene.popup(`${d.short} STAR ${this.rStars}/3`, this.baseX, this.baseY - 62, 0xf8b800);
+          }
           return 'blocked';
         }
         this.damage(base * d.chipScale, zone, hand);

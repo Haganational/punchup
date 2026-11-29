@@ -8,6 +8,11 @@ const GARY = { who: 'bowling-green', name: 'GARY' };
 const HANNAH = { who: 'ball-state', name: 'HANNAH' };
 const RAY = { who: 'ohio', name: 'RAY' };
 const TREVOR = { who: 'central-michigan', name: 'TREVOR' };
+const KALEO = { who: 'hawaii', name: 'KALEO' };
+const VANESSA = { who: 'unlv', name: 'VANESSA' };
+const HANK = { who: 'air-force', name: 'COL. STERLING' };
+const LUPE = { who: 'new-mexico-state', name: 'LUPE' };
+const DARLENE = { who: 'wyoming', name: 'DARLENE' };
 const say = (speaker, text) => ({ ...speaker, text });
 const tell = (text) => ({ who: 'narrator', text });
 
@@ -97,6 +102,85 @@ export const CHAPTERS = [
       ] },
     ],
   },
+  {
+    title: 'CHAPTER 6', sub: 'VIVA LAS VEGAS',
+    panels: [
+      { bg: 'desert', place: 'HIGHWAY 15', lines: [
+        tell('TWO THOUSAND MILES WEST. THE SUN GOES DOWN LIKE A HEAVYWEIGHT IN THE NINTH.'),
+        say(GREG, 'THE MOUNTAIN WEST CIRCUIT, MY SON. THE AIR IS THIN AND THE BUFFETS ARE NOT.'),
+        say(MATEO, 'I PACKED THE GOOD SEQUINS. THIS TOWN IS GOING TO THINK I AM A LOCAL.'),
+      ] },
+      { bg: 'strip', place: 'THE STRIP', lines: [
+        say(KALEO, 'ALOHA, CHAMP. DO NOT MIND THE BUZZING. THE GIRLS GET EXCITED AROUND SEQUINS.'),
+        say(MATEO, 'YOU BROUGHT BEES. TO A BOXING MATCH.'),
+        say(KALEO, 'THEY BROUGHT ME, BRAH. I JUST DO THE PUNCHING. YOU LIKE HONEY?'),
+        say(MATEO, 'I LIKE IT WHEN PEOPLE BUY ME DINNER FIRST.'),
+        say(KALEO, 'WIN AND I WILL. LOSE AND YOU RUB LOTION ON THE STINGS YOURSELF.'),
+      ] },
+    ],
+  },
+  {
+    title: 'CHAPTER 7', sub: 'THE HOUSE ALWAYS WINS',
+    panels: [
+      { bg: 'casino', place: 'THE CASINO FLOOR', lines: [
+        say(KALEO, 'DINNER, LIKE I PROMISED. THE BEES SAY YOU SMELL NICE. THAT IS HIGH PRAISE.'),
+        say(VANESSA, 'THIS SEAT IS FOR HIGH ROLLERS, SWEETHEART. ARE YOU HIGH, OR JUST ROLLING?'),
+        say(MATEO, 'I AM THE MID-MAJOR CHAMPION.'),
+        say(VANESSA, 'CUTE. I DEAL TO SIX OF THOSE BEFORE BREAKFAST. PLACE YOUR BET.'),
+        say(MATEO, 'WHAT ARE THE STAKES?'),
+        say(VANESSA, 'IF I WIN, I KEEP THE JACKET. IF YOU WIN... I STILL KEEP THE JACKET. I LIKE THE JACKET.'),
+      ] },
+    ],
+  },
+  {
+    title: 'CHAPTER 8', sub: 'BY THE NUMBERS',
+    panels: [
+      { bg: 'casino', place: 'THE CASINO FLOOR, 3 AM', lines: [
+        say(VANESSA, 'NOBODY BEATS THE HOUSE. KEEP THE JACKET. I KEPT ONE BUTTON TO REMEMBER YOU BY.'),
+        say(MATEO, 'WHICH BUTTON?'),
+        say(VANESSA, 'YOU WILL FIND OUT WHEN YOU BEND OVER, HANDSOME.'),
+      ] },
+      { bg: 'desert', place: 'ZERO SIX HUNDRED', lines: [
+        say(HANK, 'YOU ARE LATE, SANDOVAL. I HAVE BEEN DOING PUSH-UPS SINCE 0400. SHIRTLESS. FOR MORALE.'),
+        say(MATEO, 'WHOSE MORALE?'),
+        say(HANK, 'EVERYONE WITHIN A MILE, SON. I FIGHT BY THE NUMBERS. ONE, TWO, THREE, FOUR.'),
+        say(GREG, 'HE TELLS YOU WHAT IS COMING, MY SON. THE MAN HAS NEVER BLUFFED IN HIS LIFE.'),
+        say(HANK, 'BLUFFING IS FOR THE NAVY.'),
+      ] },
+    ],
+  },
+  {
+    title: 'CHAPTER 9', sub: 'THE GIRL NEXT DOOR',
+    panels: [
+      { bg: 'strip', place: 'THE STRIP, MIDNIGHT', lines: [
+        say(HANK, 'OUTSTANDING WORK, SON. YOU MAY CALL ME HANK. ONLY ON WEEKENDS.'),
+        tell('AND THEN, UNDER THE NEON, A VOICE HE HAS KNOWN SINCE THE FOURTH GRADE.'),
+        say(LUPE, 'MATEO SANDOVAL. STILL WEARING YOUR MOTHER\'S CURTAINS.'),
+        say(MATEO, 'LUPE ARCHULETA. STILL THREE HOURS SOUTH AND TEN YEARS BITTER.'),
+        say(LUPE, 'YOU TOOK MY DESK, MY PARKING SPOT AND MY DATE TO THE GREEN CHILE FESTIVAL.'),
+        say(MATEO, 'HE ASKED ME.'),
+        say(LUPE, 'I KNOW EVERY MOVE YOU HAVE. I TAUGHT YOU HALF OF THEM. BEHIND THE GYM.'),
+        say(MATEO, 'THAT WAS BOXING.'),
+        say(LUPE, 'SURE IT WAS.'),
+      ] },
+    ],
+  },
+  {
+    title: 'CHAPTER 10', sub: 'THE IRON MAIDEN',
+    panels: [
+      { bg: 'pool', place: 'THE ROOFTOP', lines: [
+        say(LUPE, 'FINE. YOU WIN. BUT I AM IN YOUR CORNER NOW, SO DO NOT EMBARRASS US.'),
+        say(MATEO, 'US?'),
+        say(LUPE, 'NEW MEXICO, YOU PEACOCK. DARLENE PICKETT HAS HELD THIS CIRCUIT FOR NINE YEARS.'),
+        say(GREG, 'SHE FIGHTS IN FULL PLATE ARMOR, MY SON. I ASKED WHY. SHE ASKED WHY I DO NOT.'),
+      ] },
+      { bg: 'arena', place: 'THE ARENA', lines: [
+        say(DARLENE, 'WELL, AREN\'T YOU SHINY. I POLISH MINE TOO, DEAR. TAKES ABOUT FOUR HOURS.'),
+        say(MATEO, 'IS THE ARMOR EVEN LEGAL?'),
+        say(DARLENE, 'IN WYOMING, EVERYTHING IS LEGAL IF NOBODY IS AROUND TO SEE IT. COME GET YOUR MIC.'),
+      ] },
+    ],
+  },
 ];
 
 export const ENDING = {
@@ -112,7 +196,28 @@ export const ENDING = {
       say(GARY, 'HEAD WEST, KID. THE MOUNTAIN CIRCUIT. THIN AIR AND THICK ARMS.'),
       say(GREG, 'I HEAR LUPE ARCHULETA HAS BEEN ASKING ABOUT YOU, MY SON. SHE DID NOT SOUND FRIENDLY.'),
       say(MATEO, 'LUPE. OF COURSE. PACK THE GOOD SEQUINS, FATHER.'),
-      tell('END OF THE MID-MAJOR CIRCUIT. THANK YOU FOR PLAYING.'),
+      tell('END OF THE MID-MAJOR CIRCUIT. NEXT STOP: LAS VEGAS.'),
     ] },
   ],
 };
+
+export const ENDING_WEST = {
+  title: 'CHAMPION', sub: 'KING OF THE MOUNTAIN',
+  panels: [
+    { bg: 'arena', place: 'THE ARENA', lines: [
+      say(DARLENE, 'NINE YEARS, DEAR. NOBODY EVER THOUGHT TO HIT ME IN TWO DIFFERENT PLACES.'),
+      say(MATEO, 'IT IS A VERY NICE HELMET. CAN I TRY IT ON?'),
+      say(DARLENE, 'BUY A LADY A DRINK FIRST. THE SILVER MIC IS YOURS.'),
+    ] },
+    { bg: 'pool', place: 'SUNRISE ON THE ROOF', lines: [
+      say(VANESSA, 'TWO MICS. YOU ARE RUNNING OUT OF HANDS, HANDSOME.'),
+      say(KALEO, 'THE BEES VOTED. YOU ARE AN HONORARY DRONE. IT IS A BIG DEAL.'),
+      say(LUPE, 'DO NOT LET IT GO TO YOUR HAIR. THE COAST IS NEXT, AND MALCOLM REYES DOES NOT LOSE AT HOME.'),
+      say(MATEO, 'THE BEACH. FATHER, DO WE OWN SEQUIN SWIM TRUNKS?'),
+      say(GREG, 'WE DO NOW, MY SON. I PRAYED ON IT AND THEN I ORDERED THEM.'),
+      tell('END OF THE MOUNTAIN WEST CIRCUIT. THE BIG WEST IS NEXT. THANK YOU FOR PLAYING.'),
+    ] },
+  ],
+};
+
+export const ENDINGS = [ENDING, ENDING_WEST];

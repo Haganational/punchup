@@ -25,12 +25,12 @@ function skyline(r, base, body, edge, lit, rand, lights = 0.3) {
   block(148, 22, 56); r(edge, 148, base - 56, 22, 2);
 }
 
-function sky(r, bands) {
+export function sky(r, bands) {
   let y = 0;
   bands.forEach(([color, h]) => { r(color, 0, y, W, h); y += h; });
 }
 
-function word(ctx, font, str, x, y, color, scale = 1) {
+export function word(ctx, font, str, x, y, color, scale = 1) {
   const tmp = document.createElement('canvas');
   tmp.width = str.length * 8; tmp.height = 8;
   const t = tmp.getContext('2d');

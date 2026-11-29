@@ -13,8 +13,19 @@ import headTrevor from '../assets/heads/central-michigan.png';
 import portraitTrevor from '../assets/portraits/central-michigan.png';
 import headGary from '../assets/heads/bowling-green.png';
 import portraitGary from '../assets/portraits/bowling-green.png';
+import head0 from '../assets/heads/hawaii.png';
+import portrait0 from '../assets/portraits/hawaii.png';
+import head1 from '../assets/heads/unlv.png';
+import portrait1 from '../assets/portraits/unlv.png';
+import head2 from '../assets/heads/air-force.png';
+import portrait2 from '../assets/portraits/air-force.png';
+import head3 from '../assets/heads/new-mexico-state.png';
+import portrait3 from '../assets/portraits/new-mexico-state.png';
+import head4 from '../assets/heads/wyoming.png';
+import portrait4 from '../assets/portraits/wyoming.png';
 import { ROSTER, loadProgress } from '../data/roster.js';
 import { makeCleveland } from '../gfx/cleveland.js';
+import { makeVegas } from '../gfx/vegas.js';
 import { registerFont } from '../gfx/text.js';
 import { makeFx, makeMateo, makeOpponentBody, makeRing, outlineImage } from '../gfx/textures.js';
 
@@ -35,6 +46,16 @@ const IMAGES = {
   'head_ball-state': headHannah,
   'portrait_ball-state': portraitHannah,
   'portrait_bowling-green': portraitGary,
+  'head_hawaii': head0,
+  'portrait_hawaii': portrait0,
+  'head_unlv': head1,
+  'portrait_unlv': portrait1,
+  'head_air-force': head2,
+  'portrait_air-force': portrait2,
+  'head_new-mexico-state': head3,
+  'portrait_new-mexico-state': portrait3,
+  'head_wyoming': head4,
+  'portrait_wyoming': portrait4,
 };
 
 function decode(src) {
@@ -62,6 +83,7 @@ export class Boot extends Phaser.Scene {
     outlineImage(this, 'head_mount-st-marys');
     outlineImage(this, 'head_new-mexico');
     makeCleveland(this);
+    makeVegas(this);
     const saved = loadProgress();
     this.registry.set('fightIndex', Math.min(ROSTER.length - 1, saved.fight));
     this.registry.set('champ', saved.champ);
